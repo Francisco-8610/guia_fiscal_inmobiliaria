@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía Interactiva de Estrategias Fiscales RD 2025</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Application Structure Plan: Restored all profile content and integrated the new financing profile. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* slate-50 */
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+            max-height: 300px; /* Adjusted height */
+        }
+        .nav-link {
+            transition: all 0.3s ease;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-link.active, .nav-link:hover {
+            border-bottom-color: #2563eb; /* blue-600 */
+            color: #1e3a8a; /* blue-900 */
+        }
+        .card {
+            background-color: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+        [x-cloak] { display: none !important; }
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-in-out;
+        }
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-left-color: #2563eb;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <div id="app" x-data="taxApp()" x-cloak>
+        <!-- Header -->
+        <header class="bg-white shadow-sm sticky top-0 z-50">
+            <nav class="container mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+                <h1 class="text-xl sm:text-2xl font-bold text-blue-800">Guía Fiscal RD 2025</h1>
+                <div x-show="currentProfile" class="hidden sm:flex items-center space-x-1 md:space-x-2 flex-wrap">
+                    <a href="#" @click.prevent="setActiveSection('pf')" class="nav-link text-sm py-2 px-2 font-medium text-gray-600" :class="{ 'active': activeSection === 'pf' }">Persona Física</a>
+                    <a href="#" @click.prevent="setActiveSection('pj')" class="nav-link text-sm py-2 px-2 font-medium text-gray-600" :class="{ 'active': activeSection === 'pj' }">Persona Jurídica</a>
+                    <a href="#" @click.prevent="setActiveSection('ci')" class="nav-link text-sm py-2 px-2 font-medium text-gray-600" :class="{ 'active': activeSection === 'ci' }">Compra Inmuebles</a>
+                    <a href="#" @click.prevent="setActiveSection('fh')" class="nav-link text-sm py-2 px-2 font-medium text-gray-600" :class="{ 'active': activeSection === 'fh' }">Financiamientos</a>
+                    <a href="#" @click.prevent="setActiveSection('rst')" class="nav-link text-sm py-2 px-2 font-medium text-gray-600" :class="{ 'active': activeSection === 'rst' }">Régimen Simplificado</a>
+                </div>
+                <button @click="resetApp()" class="text-sm bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">
+                    <span x-show="currentProfile">Cambiar Perfil</span>
+                    <span x-show="!currentProfile">Inicio</span>
+                </button>
+            </nav>
+        </header>
+
+        <main class="container mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+
+            <!-- Profile Selector -->
+            <section id="profile-selector" x-show="!currentProfile" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 transform scale-95" x-transition:enter-end="opacity-100 transform scale-100">
+                <div class="text-center max-w-5xl mx-auto">
+                    <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900">Plan de Estrategias Fiscales y Financieras 2025</h2>
+                    <p class="mt-4 text-lg text-gray-600">Una guía interactiva para la optimización fiscal y planificación financiera en la República Dominicana.</p>
+                    <p class="mt-8 text-xl font-semibold text-gray-800">Para comenzar, seleccione su perfil:</p>
+                    <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <button @click="setProfile('pf')" class="card p-8 text-center cursor-pointer group">
+                            <div class="text-5xl mb-4">👤</div>
+                            <h3 class="text-2xl font-bold text-blue-800">Persona Física</h3>
+                            <p class="mt-2 text-gray-500">Impuestos para asalariados y profesionales.</p>
+                        </button>
+                        <button @click="setProfile('pj')" class="card p-8 text-center cursor-pointer group">
+                            <div class="text-5xl mb-4">🏢</div>
+                            <h3 class="text-2xl font-bold text-blue-800">Persona Jurídica</h3>
+                            <p class="mt-2 text-gray-500">Impuestos para empresas.</p>
+                        </button>
+                        <button @click="setProfile('ci')" class="card p-8 text-center cursor-pointer group">
+                            <div class="text-5xl mb-4">🏡</div>
+                            <h3 class="text-2xl font-bold text-blue-800">Compra de Inmuebles</h3>
+                            <p class="mt-2 text-gray-500">Impuestos e incentivos.</p>
+                        </button>
+                        <button @click="setProfile('fh')" class="card p-8 text-center cursor-pointer group">
+                            <div class="text-5xl mb-4">🏦</div>
+                            <h3 class="text-2xl font-bold text-blue-800">Financiamientos</h3>
+                            <p class="mt-2 text-gray-500">Calculadora de préstamos.</p>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Mortgage Financing Dashboard -->
+            <div id="financiamientos-hipotecarios-dashboard" x-show="currentProfile && activeSection === 'fh'" x-transition>
+                <h2 class="text-3xl font-bold text-gray-900 mb-2">Dashboard: Financiamientos Hipotecarios</h2>
+                <p class="text-lg text-gray-600 mb-8">Calcule su préstamo hipotecario, visualice su tabla de amortización y obtenga asesoría financiera.</p>
+                
+                <div class="card p-6 md:p-8">
+                    <div class="grid lg:grid-cols-3 gap-8">
+                        <!-- Calculator Inputs -->
+                        <div class="lg:col-span-1">
+                            <h3 class="text-2xl font-bold mb-4">Calculadora de Préstamo</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label for="monto-vivienda" class="block font-medium text-sm mb-1">Monto de la Vivienda</label>
+                                    <input id="monto-vivienda" type="number" placeholder="5,000,000" x-model.number="montoVivienda" class="w-full p-2 border border-gray-300 rounded-lg">
+                                </div>
+                                <div>
+                                    <label for="monto-solicitado" class="block font-medium text-sm mb-1">Monto del Préstamo</label>
+                                    <input id="monto-solicitado" type="number" placeholder="4,000,000" x-model.number="montoPrestamo" class="w-full p-2 border border-gray-300 rounded-lg">
+                                </div>
+                                <div>
+                                    <label for="tasa-interes" class="block font-medium text-sm mb-1">Tasa de Interés Anual (%)</label>
+                                    <input id="tasa-interes" type="number" placeholder="9.5" x-model.number="tasaInteres" class="w-full p-2 border border-gray-300 rounded-lg">
+                                </div>
+                                <div>
+                                    <label for="plazo-prestamo" class="block font-medium text-sm mb-1">Plazo del Préstamo (Años)</label>
+                                    <input id="plazo-prestamo" type="number" placeholder="20" x-model.number="plazoAnos" class="w-full p-2 border border-gray-300 rounded-lg">
+                                </div>
+                                <button @click="calculateLoan()" class="w-full mt-4 text-sm bg-blue-600 text-white font-semibold py-3 px-4 rounded-lg hover:bg-blue-700 transition-colors">
+                                    Calcular Préstamo
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Results & Amortization Table -->
+                        <div class="lg:col-span-2" x-show="calculatedAmortizationData">
+                            <div class="grid sm:grid-cols-3 gap-4 mb-6 text-center">
+                                <div class="p-4 bg-blue-50 rounded-lg">
+                                    <p class="text-sm font-semibold text-blue-800">Cuota Mensual</p>
+                                    <p class="text-2xl font-bold text-blue-600" x-text="`RD$ ${formatNumber(calculatedAmortizationData.cuotaMensual)}`"></p>
+                                </div>
+                                <div class="p-4 bg-green-50 rounded-lg">
+                                    <p class="text-sm font-semibold text-green-800">Total Pagado</p>
+                                    <p class="text-2xl font-bold text-green-600" x-text="`RD$ ${formatNumber(calculatedAmortizationData.totalPagado)}`"></p>
+                                </div>
+                                <div class="p-4 bg-red-50 rounded-lg">
+                                    <p class="text-sm font-semibold text-red-800">Total de Intereses</p>
+                                    <p class="text-2xl font-bold text-red-600" x-text="`RD$ ${formatNumber(calculatedAmortizationData.totalIntereses)}`"></p>
+                                </div>
+                            </div>
+
+                            <div class="flex justify-between items-center mb-4">
+                                <h4 class="text-xl font-bold">Tabla de Amortización</h4>
+                                <button @click="downloadAmortizationPDF()" class="text-sm bg-gray-200 text-gray-700 font-semibold py-2 px-4 rounded-lg hover:bg-gray-300 transition-colors flex items-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                                    Descargar Tabla (PDF)
+                                </button>
+                            </div>
+                            <div class="h-96 overflow-y-auto border rounded-lg">
+                                <table class="w-full text-sm text-left">
+                                    <thead class="bg-gray-100 sticky top-0">
+                                        <tr>
+                                            <th class="p-2 font-semibold">Mes</th>
+                                            <th class="p-2 font-semibold text-right">Cuota</th>
+                                            <th class="p-2 font-semibold text-right">Interés</th>
+                                            <th class="p-2 font-semibold text-right">Capital</th>
+                                            <th class="p-2 font-semibold text-right">Balance</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y">
+                                        <template x-for="fila in calculatedAmortizationData.tabla" :key="fila.mes">
+                                            <tr>
+                                                <td class="p-2" x-text="fila.mes"></td>
+                                                <td class="p-2 text-right" x-text="formatNumber(fila.cuota)"></td>
+                                                <td class="p-2 text-right text-red-600" x-text="formatNumber(fila.interes)"></td>
+                                                <td class="p-2 text-right text-green-600" x-text="formatNumber(fila.capital)"></td>
+                                                <td class="p-2 text-right font-semibold" x-text="formatNumber(fila.balance)"></td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                     <!-- Gemini Loan Advisor -->
+                    <div x-show="calculatedAmortizationData" class="mt-8 pt-6 border-t">
+                        <h3 class="text-2xl font-bold text-gray-900 mb-3">Asesor de Préstamos IA</h3>
+                        <p class="text-gray-600 mb-4">Obtenga estrategias y recomendaciones generadas por IA para optimizar su préstamo hipotecario.</p>
+                        <button @click="getLoanAdvice()" :disabled="generatingLoanAdvice" class="w-full sm:w-auto text-sm bg-purple-600 text-white font-semibold py-3 px-6 rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50 flex items-center justify-center">
+                            <span x-show="!generatingLoanAdvice">Obtener Asesoría de Préstamo ✨</span>
+                            <span x-show="generatingLoanAdvice" class="flex items-center">
+                                <div class="spinner mr-2"></div> Analizando Escenario...
+                            </span>
+                        </button>
+                        <div x-show="generatedLoanAdvice" class="mt-4 p-4 bg-gray-50 rounded-lg text-sm border" x-html="generatedLoanAdvice"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Compra Inmuebles Dashboard -->
+            <div id="compra-inmuebles-dashboard" x-show="currentProfile && activeSection === 'ci'" x-transition>
+                <h2 class="text-3xl font-bold text-gray-900 mb-2">Dashboard: Compra de Inmuebles</h2>
+                <p class="text-lg text-gray-600 mb-8">Calcule los impuestos al comprar una propiedad y obtenga asesoría experta para minimizar su carga fiscal.</p>
+                
+                <div class="card p-6 md:p-8">
+                    <div class="grid lg:grid-cols-3 gap-8 lg:gap-12">
+                        <!-- Calculator -->
+                        <div class="lg:col-span-2">
+                            <h3 class="text-2xl font-bold mb-4">Calculadora de Impuestos y Asesoría</h3>
+                            <p class="text-gray-600 mb-6">Ingrese los datos de la propiedad para calcular los impuestos y generar una recomendación fiscal experta.</p>
+                            
+                            <div class="space-y-4">
+                                <div>
+                                    <label for="property-value" class="block font-medium mb-1">Valor del Inmueble (RD$)</label>
+                                    <input id="property-value" type="number" placeholder="Ej: 10,000,000" x-model.number="propertyValue" class="w-full p-2 border border-gray-300 rounded-lg">
+                                </div>
+                                <div>
+                                    <label for="incentive-select" class="block font-medium mb-1">Incentivo Fiscal que está considerando</label>
+                                    <select id="incentive-select" x-model="selectedIncentive" class="w-full p-2 border border-gray-300 rounded-lg bg-white">
+                                        <template x-for="incentive in realEstateIncentives" :key="incentive.key">
+                                            <option :value="incentive.key" x-text="incentive.name"></option>
+                                        </template>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="mt-8 overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead class="bg-gray-100">
+                                        <tr>
+                                            <th class="p-3 font-semibold text-sm text-gray-600">Impuesto</th>
+                                            <th class="p-3 font-semibold text-sm text-gray-600 text-right">Monto Exento</th>
+                                            <th class="p-3 font-semibold text-sm text-gray-600 text-right">Monto Gravado</th>
+                                            <th class="p-3 font-semibold text-sm text-gray-600 text-right">Monto del Impuesto</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y">
+                                        <tr>
+                                            <td class="p-3 font-semibold text-gray-800">📄 Impuesto de Transferencia</td>
+                                            <td class="p-3 text-right text-gray-600" x-text="formatNumber(realEstateTaxCalculation.transferencia.exento)"></td>
+                                            <td class="p-3 text-right text-gray-600" x-text="formatNumber(realEstateTaxCalculation.transferencia.gravado)"></td>
+                                            <td class="p-3 text-right font-semibold text-gray-700" x-text="formatNumber(realEstateTaxCalculation.transferencia.total)"></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="p-3 font-semibold text-gray-800">🗓️ IPI Anual</td>
+                                            <td class="p-3 text-right text-gray-600" x-text="formatNumber(realEstateTaxCalculation.ipi.exento)"></td>
+                                            <td class="p-3 text-right text-gray-600" x-text="formatNumber(realEstateTaxCalculation.ipi.gravado)"></td>
+                                            <td class="p-3 text-right font-semibold text-gray-700" x-text="formatNumber(realEstateTaxCalculation.ipi.total_sin_exencion)"></td>
+                                        </tr>
+                                        <tr x-show="selectedIncentive === 'ley_171_07' && realEstateTaxCalculation.ipi.total_sin_exencion > 0">
+                                            <td colspan="3" class="p-3 font-bold text-green-700 text-right">Total IPI a Pagar (con exención 50%)</td>
+                                            <td class="p-3 text-right font-bold text-green-700" x-text="formatNumber(realEstateTaxCalculation.ipi.total_con_exencion)"></td>
+                                        </tr>
+                                    </tbody>
+                                    <tfoot class="border-t-2 border-gray-300">
+                                        <tr>
+                                            <td colspan="3" class="p-3 font-bold text-lg text-gray-800">💰 Total Impuestos Inmediatos</td>
+                                            <td class="p-3 text-right font-bold text-xl text-blue-700" x-text="formatNumber(realEstateTaxCalculation.transferencia.total)"></td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                                <p x-show="selectedIncentive === 'none' && realEstateTaxCalculation.ipi.total_sin_exencion > 0" class="text-red-600 text-xs mt-2 text-right">
+                                    *Nota: El total inmediato solo incluye el Impuesto de Transferencia. El IPI es un impuesto anual que se paga posteriormente.
+                                </p>
+                                <p x-show="propertyValue > 0 && propertyValue <= taxData.ipi.exemption && selectedIncentive === 'none'" class="text-green-600 text-xs mt-2 text-right">
+                                    *Nota: El inmueble está exento del pago de IPI ya que su valor está por debajo del monto exento de RD$ 10,190,833.00.
+                                </p>
+                                <p x-show="selectedIncentive === 'ley_171_07'" class="text-blue-600 text-xs mt-2 text-right">
+                                    *Nota: La exención del Impuesto de Transferencia aplica solo para la primera vivienda adquirida en el país.
+                                </p>
+                                <p x-show="selectedIncentive === 'ley_171_07'" class="text-green-600 text-xs mt-2 text-right">
+                                    *Beneficio Ley 171-07: Exención del 50% del IPI aplicable.
+                                </p>
+                            </div>
+
+                             <!-- Gemini Investment Analysis -->
+                            <div class="mt-8 pt-6 border-t">
+                                <h3 class="text-2xl font-bold text-gray-900 mb-3">Análisis de Inversión IA</h3>
+                                <p class="text-gray-600 mb-4">Obtenga un análisis de inversión de alto nivel para esta propiedad, considerando su valor y los incentivos fiscales seleccionados.</p>
+                                <button @click="getInvestmentAnalysis()" :disabled="generatingInvestmentAnalysis" class="w-full sm:w-auto text-sm bg-purple-600 text-white font-semibold py-3 px-6 rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50 flex items-center justify-center">
+                                    <span x-show="!generatingInvestmentAnalysis">Generar Análisis de Inversión ✨</span>
+                                    <span x-show="generatingInvestmentAnalysis" class="flex items-center">
+                                        <div class="spinner mr-2"></div> Generando Análisis...
+                                    </span>
+                                </button>
+                                <div x-show="generatedInvestmentAnalysis" class="mt-4 p-4 bg-gray-50 rounded-lg text-sm border" x-html="generatedInvestmentAnalysis"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Explanation -->
+                        <div class="p-6 rounded-lg bg-blue-50 border border-blue-200">
+                             <h3 class="text-xl font-bold text-blue-800 mb-3">Asesoría Fiscal Inmobiliaria</h3>
+                             <p class="text-gray-700 text-sm mb-4">Obtenga una recomendación estratégica sobre la mejor forma de estructurar su compra para minimizar impuestos, basado en el valor de la propiedad y el incentivo que considera.</p>
+                             
+                             <!-- Gemini Suggestion Button -->
+                             <button @click="getRealEstateAdvice()" :disabled="generatingRealEstateAdvice" class="w-full text-sm bg-purple-600 text-white font-semibold py-3 px-4 rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50 flex items-center justify-center">
+                                 <span x-show="!generatingRealEstateAdvice">Obtener Asesoría Experta ✨</span>
+                                 <span x-show="generatingRealEstateAdvice" class="flex items-center">
+                                     <div class="spinner mr-2"></div> Analizando...
+                                 </span>
+                             </button>
+                             
+                             <!-- Gemini Response Container -->
+                             <div x-show="generatedRealEstateAdvice" class="mt-4 p-4 bg-white rounded-lg text-sm border" x-html="generatedRealEstateAdvice"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Persona Física Dashboard -->
+            <div id="persona-fisica-dashboard" x-show="currentProfile && activeSection === 'pf'" x-transition>
+                <h2 class="text-3xl font-bold text-gray-900 mb-2">Dashboard: Persona Física</h2>
+                <p class="text-lg text-gray-600 mb-8">Explore las estrategias fiscales diseñadas para optimizar sus impuestos personales y de inversión.</p>
+                
+                <div class="grid lg:grid-cols-3 gap-8">
+                    <div class="lg:col-span-2 space-y-8">
+                        <!-- Regime Comparator PF -->
+                        <div class="card p-6 md:p-8">
+                            <h3 class="text-2xl font-bold mb-4">⚖️ Comparador de Regímenes: Ordinario vs. RST</h3>
+                            <p class="text-gray-600 mb-6">Ingrese sus ingresos y gastos para comparar el impuesto a pagar en cada régimen.</p>
+                            <div class="grid sm:grid-cols-2 gap-4 mb-6">
+                                <div>
+                                    <label for="pf-income" class="block font-medium text-sm mb-1">Ingresos Brutos Anuales</label>
+                                    <input id="pf-income" type="number" placeholder="Ej: 1,200,000" x-model.number="income" class="w-full p-2 border border-gray-300 rounded-lg">
+                                </div>
+                                <div>
+                                    <label for="pf-expenses" class="block font-medium text-sm mb-1">Gastos Deducibles Anuales</label>
+                                    <input id="pf-expenses" type="number" placeholder="Ej: 300,000" x-model.number="gastosPersonales" class="w-full p-2 border border-gray-300 rounded-lg">
+                                </div>
+                            </div>
+                            
+                            <div class="grid md:grid-cols-2 gap-6 items-center">
+                                <div class="p-4 rounded-lg border border-gray-300 bg-gray-50 text-center h-full">
+                                    <h5 class="font-bold text-gray-800">Régimen Ordinario</h5>
+                                    <div class="mt-3 bg-white p-3 rounded-md">
+                                        <p class="text-sm text-gray-500">ISR Anual Estimado</p>
+                                        <p class="text-2xl font-bold text-gray-700" x-text="`RD$ ${formatNumber(calculateISROrdinarioPF(income, gastosPersonales))}`"></p>
+                                    </div>
+                                </div>
+                                <div class="p-4 rounded-lg border-2 text-center h-full" :class="{'border-blue-500': calculateRST_PF(income) < calculateISROrdinarioPF(income, gastosPersonales) && calculateRST_PF(income) !== -1, 'border-red-400': calculateRST_PF(income) === -1, 'border-gray-200': calculateRST_PF(income) >= calculateISROrdinarioPF(income, gastosPersonales)}">
+                                    <h5 class="font-bold text-blue-800">RST por Ingresos</h5>
+                                    <div class="mt-3 bg-white p-3 rounded-md">
+                                        <p class="text-sm text-gray-500">ISR Anual Estimado</p>
+                                        <template x-if="calculateRST_PF(income) !== -1">
+                                            <p class="text-2xl font-bold text-blue-700" x-text="`RD$ ${formatNumber(calculateRST_PF(income))}`"></p>
+                                        </template>
+                                        <template x-if="calculateRST_PF(income) === -1">
+                                             <p class="text-base font-bold text-red-600 pt-3 pb-3">No elegible<br><span class="text-sm font-normal">(ingresos superan el tope)</span></p>
+                                        </template>
+                                    </div>
+                                </div>
+                            </div>
+                            <button @click="getPFRegimeAnalysis()" :disabled="generatingPFAnalysis" class="w-full mt-6 text-sm bg-purple-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50 flex items-center justify-center">
+                                <span x-show="!generatingPFAnalysis">Analizar Ventajas ✨</span>
+                                <span x-show="generatingPFAnalysis" class="flex items-center">
+                                    <div class="spinner mr-2"></div> Analizando...
+                                </span>
+                            </button>
+                            <div x-show="generatedPFAnalysis" class="mt-4 p-4 bg-gray-100 rounded-lg text-sm border" x-html="generatedPFAnalysis"></div>
+                        </div>
+
+                        <!-- Gemini Expense Optimizer -->
+                        <div class="card p-6 md:p-8">
+                            <h3 class="text-2xl font-bold mb-4">Optimizador de Gastos IA</h3>
+                            <p class="text-gray-600 mb-6">Basado en sus ingresos, la IA puede sugerirle categorías de gastos deducibles que podría estar pasando por alto.</p>
+                             <button @click="getExpenseSuggestions()" :disabled="generatingExpenseSuggestions" class="w-full text-sm bg-purple-600 text-white font-semibold py-3 px-4 rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50 flex items-center justify-center">
+                                 <span x-show="!generatingExpenseSuggestions">Sugerir Gastos Deducibles ✨</span>
+                                 <span x-show="generatingExpenseSuggestions" class="flex items-center">
+                                     <div class="spinner mr-2"></div> Buscando Oportunidades...
+                                 </span>
+                             </button>
+                             <div x-show="generatedExpenseSuggestions" class="mt-4 p-4 bg-gray-50 rounded-lg text-sm border" x-html="generatedExpenseSuggestions"></div>
+                        </div>
+                        
+                        <!-- ITBIS Calculator for PF -->
+                        <div class="card p-6 md:p-8">
+                            <h3 class="text-2xl font-bold mb-4">Calculadora de ITBIS (Profesionales)</h3>
+                            <p class="text-gray-600 mb-6">Si usted es un profesional liberal que factura con ITBIS, utilice esta herramienta para calcular su liquidación mensual.</p>
+                            <div class="grid sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="total-ventas-pf" class="block font-medium text-sm mb-1 text-green-600">Total de Servicios Facturados (Gravados)</label>
+                                    <input id="total-ventas-pf" type="number" placeholder="1,000,000" x-model.number="totalVentasPF" class="w-full p-2 border border-gray-300 rounded-lg">
+                                </div>
+                                <div>
+                                    <label for="total-compras-pf" class="block font-medium text-sm mb-1 text-red-600">Total de Compras y Gastos (Gravados)</label>
+                                    <input id="total-compras-pf" type="number" placeholder="700,000" x-model.number="totalComprasPF" class="w-full p-2 border border-gray-300 rounded-lg">
+                                </div>
+                            </div>
+                            <div class="mt-6 p-4 rounded-lg text-center" :class="itbisCalculationPF.amount >= 0 ? 'bg-red-50 border-red-200' : 'bg-green-50 border-green-200'">
+                                <p class="text-sm font-semibold" :class="itbisCalculationPF.amount >= 0 ? 'text-red-800' : 'text-green-800'" x-text="itbisCalculationPF.label"></p>
+                                <p class="text-3xl font-bold mt-2" :class="itbisCalculationPF.amount >= 0 ? 'text-red-700' : 'text-green-700'" x-text="`RD$ ${formatNumber(Math.abs(itbisCalculationPF.amount))}`"></p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="lg:col-span-1 space-y-8">
+                        <div class="card p-6 md:p-8">
+                            <h3 class="text-2xl font-bold mb-4">Posición en la Escala de ISR</h3>
+                            <div class="chart-container">
+                                <canvas id="isrChartPF"></canvas>
+                            </div>
+                        </div>
+                        <div class="card p-6 md:p-8">
+                            <h3 class="text-2xl font-bold mb-4">Asesoría de Activos Imponibles</h3>
+                             <p class="text-gray-600 mb-6">Obtenga una recomendación sobre cómo gestionar sus activos para minimizar el Impuesto al Patrimonio Inmobiliario (IPI).</p>
+                             <div class="space-y-4">
+                                <div>
+                                    <label for="asset-value-pf-advice" class="block font-medium text-sm mb-1">Valor Total de Activos Imponibles</label>
+                                    <input id="asset-value-pf-advice" type="number" placeholder="15,000,000" x-model.number="valorActivosPF_asesoria" class="w-full p-2 border border-gray-300 rounded-lg">
+                                </div>
+                            </div>
+                             <button @click="getPFAssetAdvice()" :disabled="generatingPFAssetAdvice" class="w-full mt-6 text-sm bg-purple-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50 flex items-center justify-center">
+                                 <span x-show="!generatingPFAssetAdvice">Obtener Recomendación de Activos ✨</span>
+                                 <span x-show="generatingPFAssetAdvice" class="flex items-center">
+                                     <div class="spinner mr-2"></div> Analizando...
+                                 </span>
+                             </button>
+                            <div x-show="generatedPFAssetAdvice" class="mt-4 p-4 bg-gray-100 rounded-lg text-sm border" x-html="generatedPFAssetAdvice"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Persona Jurídica Dashboard -->
+            <div id="persona-juridica-dashboard" x-show="currentProfile && activeSection === 'pj'" x-transition>
+                 <h2 class="text-3xl font-bold text-gray-900 mb-2">Dashboard: Persona Jurídica</h2>
+                <p class="text-lg text-gray-600 mb-8">Descubra las estrategias fiscales corporativas para optimizar su carga tributaria.</p>
+                
+                <div class="grid lg:grid-cols-3 gap-8">
+                    <div class="lg:col-span-2 space-y-8">
+                        <div class="card p-6 md:p-8">
+                            <h3 class="text-2xl font-bold mb-4">⚖️ Comparador de Regímenes: Ordinario vs. RST</h3>
+                             <div class="grid sm:grid-cols-2 gap-4 mb-4">
+                                <div>
+                                    <label for="pj-income" class="block font-medium text-sm mb-1">Ingresos Brutos Anuales (RD$)</label>
+                                    <input id="pj-income" type="number" placeholder="Ej: 8,000,000" x-model.number="ingresosBrutosPJ" class="w-full p-2 border border-gray-300 rounded-lg">
+                                </div>
+                                <div>
+                                    <label for="pj-expenses" class="block font-medium text-sm mb-1">Gastos Deducibles Anuales (RD$)</label>
+                                    <input id="pj-expenses" type="number" placeholder="Ej: 5,500,000" x-model.number="gastosDeduciblesPJ" class="w-full p-2 border border-gray-300 rounded-lg">
+                                </div>
+                            </div>
+                            <div class="grid md:grid-cols-2 gap-6 items-center">
+                                <div class="p-4 rounded-lg border border-gray-300 bg-gray-50 text-center h-full">
+                                    <h5 class="font-bold text-gray-800">Régimen Ordinario</h5>
+                                    <div class="mt-3 bg-white p-3 rounded-md">
+                                        <p class="text-sm text-gray-500">ISR Anual Estimado</p>
+                                        <p class="text-2xl font-bold text-gray-700" x-text="`RD$ ${formatNumber(calculateISROrdinarioPJ())}`"></p>
+                                    </div>
+                                </div>
+                                <div class="p-4 rounded-lg border-2 text-center h-full" :class="{'border-blue-500': calculateRST_PJ() < calculateISROrdinarioPJ() && calculateRST_PJ() !== -1, 'border-red-400': calculateRST_PJ() === -1, 'border-gray-200': calculateRST_PJ() >= calculateISROrdinarioPJ()}">
+                                    <h5 class="font-bold text-blue-800">RST por Ingresos</h5>
+                                    <div class="mt-3 bg-white p-3 rounded-md">
+                                        <p class="text-sm text-gray-500">Impuesto Anual Estimado</p>
+                                         <template x-if="calculateRST_PJ() !== -1">
+                                             <p class="text-2xl font-bold text-blue-700" x-text="`RD$ ${formatNumber(calculateRST_PJ())}`"></p>
+                                         </template>
+                                        <template x-if="calculateRST_PJ() === -1">
+                                             <p class="text-base font-bold text-red-600 pt-3 pb-3">No elegible<br><span class="text-sm font-normal">(ingresos superan el tope)</span></p>
+                                        </template>
+                                    </div>
+                                </div>
+                            </div>
+                            <button @click="getPJRegimeAnalysis()" :disabled="generatingPJAnalysis" class="w-full mt-6 text-sm bg-purple-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50 flex items-center justify-center">
+                                <span x-show="!generatingPJAnalysis">Analizar Ventajas ✨</span>
+                                <span x-show="generatingPJAnalysis" class="flex items-center">
+                                    <div class="spinner mr-2"></div> Analizando...
+                                </span>
+                            </button>
+                            <div x-show="generatedPJAnalysis" class="mt-4 p-4 bg-gray-100 rounded-lg text-sm border" x-html="generatedPJAnalysis"></div>
+                        </div>
+
+                        <div class="card p-6 md:p-8">
+                            <h3 class="text-2xl font-bold mb-4">Calculadora de ITBIS</h3>
+                            <p class="text-gray-600 mb-6">Calcule su ITBIS a pagar o saldo a favor para el período. Ingrese los totales de sus operaciones gravadas.</p>
+                            <div class="grid sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="total-ventas-pj" class="block font-medium text-sm mb-1 text-green-600">Total de Ventas (Gravadas con ITBIS)</label>
+                                    <input id="total-ventas-pj" type="number" placeholder="1,000,000" x-model.number="totalVentasPJ" class="w-full p-2 border border-gray-300 rounded-lg">
+                                </div>
+                                <div>
+                                    <label for="total-compras-pj" class="block font-medium text-sm mb-1 text-red-600">Total de Compras y Gastos (Gravados con ITBIS)</label>
+                                    <input id="total-compras-pj" type="number" placeholder="700,000" x-model.number="totalComprasPJ" class="w-full p-2 border border-gray-300 rounded-lg">
+                                </div>
+                            </div>
+                            <div class="mt-6 p-4 rounded-lg text-center" :class="itbisCalculationPJ.amount >= 0 ? 'bg-red-50 border-red-200' : 'bg-green-50 border-green-200'">
+                                <p class="text-sm font-semibold" :class="itbisCalculationPJ.amount >= 0 ? 'text-red-800' : 'text-green-800'" x-text="itbisCalculationPJ.label"></p>
+                                <p class="text-3xl font-bold mt-2" :class="itbisCalculationPJ.amount >= 0 ? 'text-red-700' : 'text-green-700'" x-text="`RD$ ${formatNumber(Math.abs(itbisCalculationPJ.amount))}`"></p>
+                            </div>
+                             <button @click="getITBISExplanation()" :disabled="generatingITBISExplanation" class="w-full mt-6 text-sm bg-purple-600 text-white font-semibold py-3 px-4 rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50 flex items-center justify-center">
+                                 <span x-show="!generatingITBISExplanation">Explicar Cálculo de ITBIS ✨</span>
+                                 <span x-show="generatingITBISExplanation" class="flex items-center">
+                                     <div class="spinner mr-2"></div> Generando...
+                                 </span>
+                             </button>
+                            <div x-show="generatedITBISExplanation" class="mt-4 p-4 bg-gray-100 rounded-lg text-sm border" x-html="generatedITBISExplanation"></div>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-1 space-y-8">
+                        <div class="card p-6 md:p-8">
+                            <h3 class="text-2xl font-bold mb-4">Asesoría de Activos Imponibles</h3>
+                             <p class="text-gray-600 mb-6">Obtenga una recomendación sobre cómo gestionar sus activos para minimizar el Impuesto sobre Activos (ISA).</p>
+                             <div class="space-y-4">
+                                <div>
+                                    <label for="asset-value-pj-advice" class="block font-medium text-sm mb-1">Valor Total de Activos Imponibles</label>
+                                    <input id="asset-value-pj-advice" type="number" placeholder="10,000,000" x-model.number="valorActivosPJ_asesoria" class="w-full p-2 border border-gray-300 rounded-lg">
+                                </div>
+                            </div>
+                             <button @click="getPJAssetAdvice()" :disabled="generatingPJAssetAdvice" class="w-full mt-6 text-sm bg-purple-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50 flex items-center justify-center">
+                                 <span x-show="!generatingPJAssetAdvice">Obtener Recomendación de Activos ✨</span>
+                                 <span x-show="generatingPJAssetAdvice" class="flex items-center">
+                                     <div class="spinner mr-2"></div> Analizando...
+                                 </span>
+                             </button>
+                            <div x-show="generatedPJAssetAdvice" class="mt-4 p-4 bg-gray-100 rounded-lg text-sm border" x-html="generatedPJAssetAdvice"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RST Dashboard -->
+            <div id="rst-dashboard" x-show="currentProfile && activeSection === 'rst'" x-transition>
+                 <h2 class="text-3xl font-bold text-gray-900 mb-2">Dashboard: Régimen Simplificado de Tributación (RST)</h2>
+                 <p class="text-lg text-gray-600 mb-8">Información consolidada sobre el RST. Use los comparadores en los perfiles de Persona Física y Jurídica para análisis detallados.</p>
+            </div>
+        </main>
+
+        <footer class="bg-gray-800 text-white mt-12">
+            <div class="container mx-auto px-8 py-6 text-center text-sm text-gray-400">
+                <p>Este es un recurso educativo e interactivo basado en la normativa fiscal vigente para 2025.</p>
+                <p class="mt-1"><strong>Descargo de responsabilidad:</strong> La información aquí presentada no constituye asesoría fiscal. Las estrategias deben ser evaluadas por un profesional calificado. Las leyes y tasas pueden cambiar.</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('alpine:init', () => {
+            Alpine.data('taxApp', () => ({
+                // App State
+                currentProfile: null,
+                activeSection: 'home',
+                logoBase64: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAADICAMAAACahl6sAAAAXVBMVEX////AAD/WVn/ISL/yMj/h4f/bW3/qan/39//vr7/T0//6+v/paX/DAz/ysr/QED/ubn/fX3/0ND/dXX/X1//j4//OTn/Kir/YWH/U1P/nZ3/rq7/goL/MjLmrD0yAAACd0lEQVR4nO3c63KrMBAFUGsLgbYgWlT1/k+5pIsUodQ4bYYy9/4/5w4MhMhJ5nA4nE6n0+l0Op1Op/M/I1FImP54PAs5hH1YOKiH6Ue75CfkcZSJj+kj+Un5GfUoR+mj+Ul5G/Uox+mj+Ql5FvUoR+ij+Ql5GvUoB+ij+Ql5GfUoZ6ij+Ul5E/UoN6ij+Ul5EPVoZ6ij+Ql5G/UoN6mj+Ql5FPVoN6mj+Rl5EHVoZ6uj+Ql5FHVoJ6uj+Rl5EHVoJ6uj+Rl5GHVoN6yj+Zl5EFVoN6yj+Zl5G/VoN6yj+Zl5EPVoZ7iyD/Zl5GHVoJ7iyD/Zl5GjVoJ7iyD/Zl5EjVoJ7iyD/Zl5G/VoJ7iyD/Zl5EPVoN7iyD/Zl5G/VgJ7i8u25G/VgN7i8u25F/VgN7i8u25GPVoN7i8u25GPVoV7i8u25EHVqN7i8u25E/VgN7i8u25EPVoV7i8u25EHVoF7i8u25E/VgV7i8u25G/VoV7i8u25GPVoV7q8u25GHzqr1ur67bkYfeqsXqeu25GPXqrF6nrtuRh16qxeq67bkbd+gC9qC/bkbf+gC9qC/bkQfeqAX1QX7cjD71UC+qC/bkQ/eqAX1QX7cjH71EC+qC/bkbd+hBvVVf9yNv/QBaqq/bkbd+gBvVVf9yNv/QDaqq/bkY/eoA31VX/cjH71AG+qq/7kY9eoA31VX/cjX70BG+qq/7ka/+gI31VX/cjT70BG+qq/kb/+gH/y/f+P7+vA/u87f0yO57e8n35+nU6n0+l0Op3O/5i/AQ98Q+93fHhtAAAAAElFTkSuQmCC',
+                
+                // Mortgage Calculator Properties
+                montoVivienda: 5000000,
+                montoPrestamo: 4000000,
+                tasaInteres: 9.5,
+                plazoAnos: 20,
+                calculatedAmortizationData: null,
+
+                // Profile-specific state
+                income: 1200000,
+                gastosPersonales: 300000,
+                ingresosBrutosPJ: 8000000,
+                gastosDeduciblesPJ: 5500000,
+                isrChartPF: null,
+                propertyValue: 15000000,
+                selectedIncentive: 'none',
+                totalVentasPJ: 1000000,
+                totalComprasPJ: 700000,
+                totalVentasPF: 1000000,
+                totalComprasPF: 700000,
+                valorActivosPF_asesoria: 15000000,
+                valorActivosPJ_asesoria: 10000000,
+
+                // Loading and response states for Gemini API
+                generatingRealEstateAdvice: false,
+                generatedRealEstateAdvice: '',
+                generatingPFAnalysis: false,
+                generatedPFAnalysis: '',
+                generatingPJAnalysis: false,
+                generatedPJAnalysis: '',
+                generatingPFAssetAdvice: false,
+                generatedPFAssetAdvice: '',
+                generatingPJAssetAdvice: false,
+                generatedPJAssetAdvice: '',
+                generatingITBISExplanation: false,
+                generatedITBISExplanation: '',
+                generatingLoanAdvice: false,
+                generatedLoanAdvice: '',
+                generatingInvestmentAnalysis: false,
+                generatedInvestmentAnalysis: '',
+                generatingExpenseSuggestions: false,
+                generatedExpenseSuggestions: '',
+
+                // Core tax data for calculations
+                taxData: {
+                    pf: {
+                        scale: [
+                            { limit: 416220.00, rate: 0, base: 0 },
+                            { limit: 624329.00, rate: 0.15, base: 0 },
+                            { limit: 867123.00, rate: 0.20, base: 31216.00 },
+                            { limit: Infinity, rate: 0.25, base: 79776.00 }
+                        ]
+                    },
+                    ipi: {
+                        exemption: 10190833.00,
+                        rate: 0.01
+                    },
+                    isaRate: 0.01,
+                    corporateISRRrate: 0.27,
+                    dividendTaxRate: 0.10,
+                    transferTaxRate: 0.03,
+                    itbisRate: 0.18,
+                },
+                
+                rstData: {
+                    incomeThreshold: 11498750.10,
+                    incomeRatePJ: 0.07, 
+                    deductionRatePF: 0.40,
+                },
+
+                realEstateIncentives: [
+                    { key: 'none', name: 'Sin Incentivo (Compra Estándar)', transferTaxRate: 0.03, ipiExemption: 10190833.00, ipiRateMultiplier: 1 },
+                    { key: 'confotur', name: 'Ley de Fomento Turístico (CONFOTUR)', transferTaxRate: 0, ipiExemption: Infinity, ipiRateMultiplier: 1 },
+                    { key: 'vivienda_bajo_costo', name: 'Vivienda de Bajo Costo', transferTaxRate: 0, ipiExemption: Infinity, ipiRateMultiplier: 1 },
+                    { key: 'ley_171_07', name: 'Ley 171-07 (Pensionados y Rentistas)', transferTaxRate: 0, ipiExemption: 10190833.00, ipiRateMultiplier: 0.5 },
+                ],
+
+                // Computed Properties for real-time calculations
+                get realEstateTaxCalculation() {
+                    const incentive = this.realEstateIncentives.find(i => i.key === this.selectedIncentive);
+                    if (!incentive) return { 
+                        transferencia: { exento: 0, gravado: 0, total: 0 },
+                        ipi: { exento: 0, gravado: 0, total_sin_exencion: 0, total_con_exencion: 0 },
+                    };
+
+                    const propertyValue = this.propertyValue || 0;
+
+                    const transferTotal = propertyValue * incentive.transferTaxRate;
+                    const transferExento = transferTotal === 0 ? propertyValue : 0;
+                    const transferGravado = propertyValue - transferExento;
+
+                    const ipiExento = Math.min(propertyValue, incentive.ipiExemption);
+                    const ipiGravado = Math.max(0, propertyValue - incentive.ipiExemption);
+                    const ipiTotalSinExencion = ipiGravado * this.taxData.ipi.rate;
+                    const ipiTotalConExencion = ipiTotalSinExencion * incentive.ipiRateMultiplier;
+
+                    return {
+                        transferencia: { exento: transferExento, gravado: transferGravado, total: transferTotal },
+                        ipi: { exento: ipiExento, gravado: ipiGravado, total_sin_exencion: ipiTotalSinExencion, total_con_exencion: ipiTotalConExencion },
+                    };
+                },
+
+                get itbisCalculationPF() {
+                    const debits = (this.totalVentasPF || 0) * this.taxData.itbisRate;
+                    const credits = (this.totalComprasPF || 0) * this.taxData.itbisRate;
+                    const amount = debits - credits;
+                    return {
+                        amount: amount,
+                        label: amount >= 0 ? 'ITBIS a Pagar' : 'Saldo a Favor'
+                    };
+                },
+                
+                get itbisCalculationPJ() {
+                    const debits = (this.totalVentasPJ || 0) * this.taxData.itbisRate;
+                    const credits = (this.totalComprasPJ || 0) * this.taxData.itbisRate;
+                    const amount = debits - credits;
+                    return {
+                        amount: amount,
+                        label: amount >= 0 ? 'ITBIS a Pagar' : 'Saldo a Favor'
+                    };
+                },
+
+                // Initialization and App Logic
+                init() {
+                    this.$watch('currentProfile', (newProfile) => {
+                        if (newProfile) this.setActiveSection(newProfile);
+                    });
+                     this.$watch('selectedIncentive', () => {
+                        this.generatedRealEstateAdvice = '';
+                        this.generatedInvestmentAnalysis = '';
+                    });
+                    this.$watch('income', () => {
+                        if(this.currentProfile === 'pf') this.updateIsrChart();
+                    });
+                },
+
+                setProfile(profile) {
+                    this.currentProfile = profile;
+                    this.activeSection = profile;
+                },
+
+                setActiveSection(section) {
+                    this.activeSection = section;
+                    if (section === 'pf') {
+                        this.$nextTick(() => {
+                            if (!this.isrChartPF) this.createIsrChart();
+                            this.updateIsrChart();
+                        });
+                    }
+                },
+
+                resetApp() {
+                    this.currentProfile = null;
+                    this.activeSection = 'home';
+                    if (this.isrChartPF) {
+                        this.isrChartPF.destroy();
+                        this.isrChartPF = null;
+                    }
+                },
+
+                formatNumber(num) {
+                    if (isNaN(num) || num === null) return '0.00';
+                    return new Intl.NumberFormat('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(num);
+                },
+
+                // Charting Functions
+                createIsrChart() {
+                    if (this.isrChartPF) this.isrChartPF.destroy();
+                    const canvas = document.getElementById('isrChartPF');
+                    if (!canvas) return;
+                    const ctx = canvas.getContext('2d');
+                    this.isrChartPF = new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: ['Exento (0%)', '15%', '20%', '25%'],
+                            datasets: [{
+                                label: 'Tramos de Ingreso',
+                                data: [
+                                    this.taxData.pf.scale[0].limit,
+                                    this.taxData.pf.scale[1].limit - this.taxData.pf.scale[0].limit,
+                                    this.taxData.pf.scale[2].limit - this.taxData.pf.scale[1].limit,
+                                    2000000 // Placeholder, will be adjusted visually
+                                ],
+                                backgroundColor: ['#d1d5db', '#60a5fa', '#3b82f6', '#2563eb'],
+                            }, {
+                                type: 'line',
+                                label: 'Su Ingreso',
+                                data: [], 
+                                borderColor: '#ef4444', 
+                                borderWidth: 3, 
+                                fill: false,
+                                pointRadius: 8,
+                                pointHoverRadius: 10,
+                                pointBackgroundColor: '#ef4444'
+                            }]
+                        },
+                        options: {
+                            responsive: true, maintainAspectRatio: false,
+                            plugins: { legend: { display: false }, tooltip: { enabled: false } },
+                            scales: { 
+                                y: { 
+                                    ticks: { callback: value => 'RD$' + (value / 1000).toFixed(0) + 'k' },
+                                    grid: { display: false }
+                                },
+                                x: { grid: { display: false } }
+                            }
+                        }
+                    });
+                },
+                
+                updateIsrChart() {
+                    if (!this.isrChartPF || !document.getElementById('isrChartPF')) return;
+                    const incomeValue = parseFloat(this.income) || 0;
+                    const scale = this.taxData.pf.scale;
+                    const lineData = [null, null, null, null];
+                    
+                    if (incomeValue <= scale[0].limit) lineData[0] = incomeValue;
+                    else if (incomeValue <= scale[1].limit) lineData[1] = incomeValue;
+                    else if (incomeValue <= scale[2].limit) lineData[2] = incomeValue;
+                    else lineData[3] = incomeValue;
+
+                    this.isrChartPF.data.datasets[1].data = lineData;
+                    const maxChartValue = Math.max(incomeValue * 1.2, 1000000);
+                    this.isrChartPF.options.scales.y.max = maxChartValue;
+                    
+                    this.isrChartPF.update();
+                },
+
+                // Calculation Functions
+                calculateISROrdinarioPF(income, expenses) {
+                    const netIncome = Math.max(0, (income || 0) - (expenses || 0));
+                    const scale = this.taxData.pf.scale;
+                    let tax = 0;
+
+                    if (netIncome > scale[2].limit) {
+                        tax = scale[3].base + ((netIncome - scale[2].limit) * scale[3].rate);
+                    } else if (netIncome > scale[1].limit) {
+                        tax = scale[2].base + ((netIncome - scale[1].limit) * scale[2].rate);
+                    } else if (netIncome > scale[0].limit) {
+                        tax = scale[1].base + ((netIncome - scale[0].limit) * scale[1].rate);
+                    }
+                    return tax;
+                },
+
+                calculateRST_PF(income) {
+                    if ((income || 0) > this.rstData.incomeThreshold) return -1;
+                    const taxableIncomeRST = (income || 0) * (1 - this.rstData.deductionRatePF);
+                    return this.calculateISROrdinarioPF(taxableIncomeRST, 0);
+                },
+                
+                calculateIPI(assetValue) {
+                    return Math.max(0, (assetValue || 0) - this.taxData.ipi.exemption) * this.taxData.ipi.rate;
+                },
+
+                calculateISA(assetValue) {
+                    return (assetValue || 0) * this.taxData.isaRate;
+                },
+
+                calculateISROrdinarioPJ() {
+                    const netIncome = Math.max(0, (this.ingresosBrutosPJ || 0) - (this.gastosDeduciblesPJ || 0));
+                    return netIncome * this.taxData.corporateISRRrate;
+                },
+
+                calculateRST_PJ() {
+                    const income = this.ingresosBrutosPJ || 0;
+                    if (income > this.rstData.incomeThreshold) return -1;
+                    return income * this.rstData.incomeRatePJ;
+                },
+
+                calculateLoan() {
+                    const P = this.montoPrestamo;
+                    const annualRate = this.tasaInteres / 100;
+                    const r = annualRate / 12;
+                    const n = this.plazoAnos * 12;
+
+                    if (!P || !annualRate || !n || P <= 0 || r <= 0 || n <= 0) {
+                        this.calculatedAmortizationData = null;
+                        return;
+                    }
+
+                    const cuotaMensual = P * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+                    const totalPagado = cuotaMensual * n;
+                    const totalIntereses = totalPagado - P;
+
+                    const tabla = [];
+                    let balance = P;
+
+                    for (let i = 1; i <= n; i++) {
+                        const interes = balance * r;
+                        const capital = cuotaMensual - interes;
+                        balance -= capital;
+
+                        tabla.push({
+                            mes: i,
+                            cuota: cuotaMensual,
+                            interes: interes,
+                            capital: capital,
+                            balance: balance < 0.01 ? 0 : balance
+                        });
+                    }
+
+                    this.calculatedAmortizationData = {
+                        cuotaMensual,
+                        totalPagado,
+                        totalIntereses,
+                        tabla
+                    };
+                },
+
+                downloadAmortizationPDF() {
+                    if (!this.calculatedAmortizationData) return;
+
+                    const { jsPDF } = window.jspdf;
+                    const doc = new jsPDF();
+                    
+                    doc.addImage(this.logoBase64, 'PNG', 15, 15, 30, 30);
+                    doc.setFontSize(20);
+                    doc.text("Tabla de Amortización", 55, 25);
+                    doc.setFontSize(11);
+                    doc.setTextColor(100);
+
+                    const summaryText = `
+Monto del Préstamo: RD$ ${this.formatNumber(this.montoPrestamo)}
+Tasa de Interés Anual: ${this.tasaInteres}%
+Plazo del Préstamo: ${this.plazoAnos} años
+----------------------------------------------------
+Cuota Mensual Fija: RD$ ${this.formatNumber(this.calculatedAmortizationData.cuotaMensual)}
+Total Pagado al Final: RD$ ${this.formatNumber(this.calculatedAmortizationData.totalPagado)}
+Total de Intereses Pagados: RD$ ${this.formatNumber(this.calculatedAmortizationData.totalIntereses)}
+                    `;
+                    doc.text(summaryText, 14, 55);
+
+                    const head = [['Mes', 'Cuota', 'Interés', 'Capital', 'Balance Pendiente']];
+                    const body = this.calculatedAmortizationData.tabla.map(fila => [
+                        fila.mes,
+                        this.formatNumber(fila.cuota),
+                        this.formatNumber(fila.interes),
+                        this.formatNumber(fila.capital),
+                        this.formatNumber(fila.balance)
+                    ]);
+
+                    doc.autoTable({
+                        head: head,
+                        body: body,
+                        startY: 100,
+                        headStyles: { fillColor: [28, 69, 132] }, // Dark Blue
+                        styles: { fontSize: 8 },
+                        columnStyles: {
+                            1: { halign: 'right' },
+                            2: { halign: 'right' },
+                            3: { halign: 'right' },
+                            4: { halign: 'right' }
+                        }
+                    });
+
+                    doc.save(`Amortizacion_Prestamo_RD$${this.montoPrestamo}.pdf`);
+                },
+
+                // Gemini API Call Functions
+                async getRealEstateAdvice() {
+                    this.generatingRealEstateAdvice = true;
+                    this.generatedRealEstateAdvice = '';
+                    const incentiveName = this.realEstateIncentives.find(i => i.key === this.selectedIncentive).name;
+                    const prompt = `Actúa como un experto asesor fiscal inmobiliario en República Dominicana. Un cliente está considerando comprar una propiedad con un valor de RD$ ${this.formatNumber(this.propertyValue)}. Actualmente está evaluando la opción bajo el incentivo '${incentiveName}'. Basado en esta información, bríndale una recomendación estratégica general para minimizar su carga fiscal. Considera no solo el incentivo seleccionado, sino también otras alternativas o estructuras que podrían ser más beneficiosas (ej. comprar a título personal vs. a través de una sociedad, otros incentivos aplicables, etc.). Tu objetivo es ofrecer una alternativa para pagar menos impuestos. Formatea la respuesta en HTML usando negritas, listas y saltos de línea (<br>).`;
+                    await this.callGeminiAPI(prompt, 'generatedRealEstateAdvice', 'generatingRealEstateAdvice', true);
+                },
+                
+                async getPFRegimeAnalysis() {
+                    this.generatingPFAnalysis = true;
+                    this.generatedPFAnalysis = '';
+                    const taxOrdinario = this.calculateISROrdinarioPF(this.income, this.gastosPersonales);
+                    const taxRST = this.calculateRST_PF(this.income);
+                    const prompt = `Actúa como un asesor fiscal para una Persona Física en República Dominicana con un ingreso anual de RD$ ${this.formatNumber(this.income)} y gastos deducibles de RD$ ${this.formatNumber(this.gastosPersonales)}. El impuesto ISR estimado en el Régimen Ordinario es RD$ ${this.formatNumber(taxOrdinario)}. ${taxRST === -1 ? 'Esta persona no es elegible para el RST.' : `En el Régimen Simplificado (RST), el impuesto estimado es RD$ ${this.formatNumber(taxRST)}.`} Analiza y compara ambos regímenes para este perfil. Explica cuál parece más conveniente y por qué, detallando las ventajas y desventajas de cada uno en este escenario. Menciona el "punto de equilibrio" en términos de gastos deducibles. Formatea la respuesta en HTML usando negritas y saltos de línea (<br>).`;
+                    await this.callGeminiAPI(prompt, 'generatedPFAnalysis', 'generatingPFAnalysis', true);
+                },
+
+                async getPJRegimeAnalysis() {
+                    this.generatingPJAnalysis = true;
+                    this.generatedPJAnalysis = '';
+                    const taxOrdinario = this.calculateISROrdinarioPJ();
+                    const taxRST = this.calculateRST_PJ();
+                     const prompt = `Actúa como un asesor fiscal para una Persona Jurídica en República Dominicana con ingresos brutos de RD$ ${this.formatNumber(this.ingresosBrutosPJ)} y gastos de RD$ ${this.formatNumber(this.gastosDeduciblesPJ)}. El impuesto en el Régimen Ordinario es RD$ ${this.formatNumber(taxOrdinario)}. ${taxRST === -1 ? 'Esta empresa no es elegible para el RST.' : `En el Régimen Simplificado (RST), el impuesto es RD$ ${this.formatNumber(taxRST)}.`} Analiza y compara ambos regímenes. Explica cuál es más conveniente y por qué, mencionando el margen de beneficio y cómo influye en la decisión. Formatea la respuesta en HTML usando negritas y saltos de línea (<br>).`;
+                    await this.callGeminiAPI(prompt, 'generatedPJAnalysis', 'generatingPJAnalysis', true);
+                },
+                
+                async getPFAssetAdvice() {
+                    this.generatingPFAssetAdvice = true;
+                    this.generatedPFAssetAdvice = '';
+                    const ipi = this.calculateIPI(this.valorActivosPF_asesoria);
+                    const prompt = `Actúa como un asesor fiscal en RD para una Persona Física. Un cliente tiene activos imponibles (inmuebles, etc.) valorados en RD$ ${this.formatNumber(this.valorActivosPF_asesoria)}, lo que genera un Impuesto al Patrimonio Inmobiliario (IPI) anual de RD$ ${this.formatNumber(ipi)}. Ofrece recomendaciones y estrategias específicas para minimizar esta carga fiscal. Considera opciones como la estructuración de la propiedad (ej. a través de una sociedad), el aprovechamiento de exenciones (ej. vivienda de bajo costo, CONFOTUR), y otras planificaciones fiscales relevantes para reducir o eliminar el pago del IPI. Formatea la respuesta en HTML usando negritas y saltos de línea (<br>).`;
+                    await this.callGeminiAPI(prompt, 'generatedPFAssetAdvice', 'generatingPFAssetAdvice', true);
+                },
+
+                async getPJAssetAdvice() {
+                    this.generatingPJAssetAdvice = true;
+                    this.generatedPJAssetAdvice = '';
+                    const isa = this.calculateISA(this.valorActivosPJ_asesoria);
+                    const prompt = `Actúa como un asesor fiscal en RD para una Persona Jurídica. Un cliente tiene activos imponibles valorados en RD$ ${this.formatNumber(this.valorActivosPJ_asesoria)}, lo que genera un Impuesto Sobre Activos (ISA) anual de RD$ ${this.formatNumber(isa)}. Ofrece recomendaciones y estrategias específicas para minimizar esta carga fiscal. Explica en detalle cómo funciona el crédito del ISA contra el Impuesto Sobre la Renta (ISR) y en qué escenarios este impuesto se convierte en un costo real para la empresa. Menciona estrategias como la correcta depreciación de activos y la evaluación de si los activos están generando suficiente renta para compensar el ISA. Formatea la respuesta en HTML usando negritas y saltos de línea (<br>).`;
+                    await this.callGeminiAPI(prompt, 'generatedPJAssetAdvice', 'generatingPJAssetAdvice', true);
+                },
+
+                async getITBISExplanation() {
+                    this.generatingITBISExplanation = true;
+                    this.generatedITBISExplanation = '';
+                    const prompt = `Actúa como un contador experto en República Dominicana. Explica de manera sencilla qué es el ITBIS. Detalla cómo funciona el mecanismo de créditos y débitos fiscales (ITBIS pagado en compras vs. ITBIS cobrado en ventas). Finalmente, explica con un ejemplo numérico simple el concepto de la "regla de proporcionalidad" cuando una empresa tiene tanto ventas gravadas como exentas. Formatea la respuesta en HTML usando negritas, listas y saltos de línea (<br>).`;
+                    await this.callGeminiAPI(prompt, 'generatedITBISExplanation', 'generatingITBISExplanation', true);
+                },
+
+                async getLoanAdvice() {
+                    this.generatingLoanAdvice = true;
+                    this.generatedLoanAdvice = '';
+                    const prompt = `Actúa como un asesor financiero experto en República Dominicana. Un cliente está evaluando un préstamo hipotecario con los siguientes datos: Monto del préstamo RD$ ${this.formatNumber(this.montoPrestamo)}, Tasa de interés anual ${this.tasaInteres}%, y Plazo de ${this.plazoAnos} años. La cuota mensual calculada es de RD$ ${this.formatNumber(this.calculatedAmortizationData.cuotaMensual)}. Ofrece 3 estrategias creativas y accionables que el cliente podría considerar para mejorar sus condiciones de financiamiento o para manejar y pagar este préstamo de manera más eficiente. Incluye consejos sobre negociación con el banco, la posibilidad de realizar abonos extraordinarios al capital, y cómo mejorar su perfil de crédito. Formatea la respuesta en HTML usando negritas, listas y saltos de línea (<br>).`;
+                    await this.callGeminiAPI(prompt, 'generatedLoanAdvice', 'generatingLoanAdvice', true);
+                },
+
+                async getInvestmentAnalysis() {
+                    this.generatingInvestmentAnalysis = true;
+                    this.generatedInvestmentAnalysis = '';
+                    const incentiveName = this.realEstateIncentives.find(i => i.key === this.selectedIncentive).name;
+                    const prompt = `Actúa como un analista de inversiones inmobiliarias en República Dominicana. Un cliente está analizando una propiedad valorada en RD$ ${this.formatNumber(this.propertyValue)} bajo el incentivo fiscal '${incentiveName}'. Proporciona un breve análisis de inversión de alto nivel. Considera los siguientes puntos: 1) El impacto de los impuestos de transferencia e IPI en el costo total de adquisición y mantenimiento. 2) Potencial de apreciación del capital a largo plazo (menciona factores generales del mercado dominicano). 3) Consideraciones sobre el flujo de caja si la propiedad fuera alquilada. Ofrece una conclusión general sobre el atractivo de la inversión bajo este escenario fiscal. Formatea la respuesta en HTML usando negritas, listas y saltos de línea (<br>).`;
+                    await this.callGeminiAPI(prompt, 'generatedInvestmentAnalysis', 'generatingInvestmentAnalysis', true);
+                },
+
+                async getExpenseSuggestions() {
+                    this.generatingExpenseSuggestions = true;
+                    this.generatedExpenseSuggestions = '';
+                    const prompt = `Actúa como un contador fiscal para una persona física en República Dominicana que tiene ingresos anuales de RD$ ${this.formatNumber(this.income)}. El cliente quiere asegurarse de que está aprovechando todas las deducciones de gastos posibles para reducir su Impuesto Sobre la Renta (ISR). Sugiere una lista de 5 a 7 categorías de gastos deducibles comunes que una persona con este nivel de ingresos podría tener y que a menudo se pasan por alto. Para cada categoría, proporciona una breve explicación de qué tipo de gastos incluye y por qué es importante mantener registros de ellos. Formatea la respuesta en HTML usando una lista no ordenada (<ul><li>) con negritas para los títulos de las categorías.`;
+                    await this.callGeminiAPI(prompt, 'generatedExpenseSuggestions', 'generatingExpenseSuggestions', true);
+                },
+                
+                async callGeminiAPI(prompt, responseVar, loadingVar, appendContactInfo = false) {
+                    const payload = { contents: [{ parts: [{ text: prompt }] }] };
+                    const apiKey = ""; // CORRECTED: API key is handled by the environment.
+                    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+                    try {
+                        const response = await fetch(apiUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        if (!response.ok) {
+                            const errorBody = await response.json();
+                            console.error("API Error:", errorBody);
+                            throw new Error(`API request failed with status ${response.status}`);
+                        }
+                        const result = await response.json();
+                        
+                        if (result.candidates && result.candidates.length > 0 && result.candidates[0].content.parts[0].text) {
+                            let responseText = result.candidates[0].content.parts[0].text.replace(/\n/g, '<br>');
+                            if (appendContactInfo) {
+                                const contactInfo = `<br><br><div style='border-top: 1px solid #ddd; padding-top: 1rem; margin-top: 1rem; font-size: 0.875rem;'>
+<p><strong>Para una asesoría personalizada, contacte a:</strong></p>
+<p><strong>Lic. Francisco Fernandez</strong><br>
+<strong>Correo:</strong> <a href="mailto:gerencia@guez-co.com" style="color: #2563eb;">gerencia@guez-co.com</a><br>
+<strong>Teléfono:</strong> <a href="tel:+18298610953" style="color: #2563eb;">829-861-0953</a><br>
+<strong>WhatsApp:</strong> <a href="https://wa.me/18298610953" target="_blank" style="color: #2563eb;">Contactar por WhatsApp</a><br>
+<strong>Instagram:</strong> <a href="https://www.instagram.com/elbrokercontador" target="_blank" style="color: #2563eb;">@elbrokercontador</a></p>
+</div>`;
+                                responseText += contactInfo;
+                            }
+                            this[responseVar] = responseText;
+                        } else {
+                            this[responseVar] = '<p>No se pudo generar el análisis. La respuesta de la API fue inesperada.</p>';
+                            console.log("Unexpected API response:", result);
+                        }
+                    } catch (e) {
+                        this[responseVar] = `<p>Error de conexión o configuración. Verifique su conexión a internet. (${e.message})</p>`;
+                        console.error("API call failed:", e);
+                    } finally {
+                        this[loadingVar] = false;
+                    }
+                }
+            }));
+        });
+    </script>
+</body>
+</html>
+const apiKey = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent" \
+  -H 'Content-Type: application/json' \
+  -H 'X-goog-api-key: GEMINI_API_KEY' \
+  -X POST \
+  -d '{
+    "contents": [
+      {
+        "parts": [
+          {
+            "text": "Explain how AI works in a few words"
+          }
+        ]
+      }
+    ]
+  }'
+Tus claves de API se enumeran a continuación. También puedes ver y administrar tu proyecto y tus claves de API en Google Cloud.
+
+Número del proyecto
+Nombre del"; // La clave de API es manejada por el entorno.
